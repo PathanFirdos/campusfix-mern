@@ -1,6 +1,7 @@
 // Create Express application
 const express = require('express');
 const cors = require('cors');
+const authRoutes = require('./routes/auth');
 
 const app = express();
 
@@ -13,6 +14,9 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
+// Mount auth routes
+app.use('/api/auth', authRoutes);
+
 // 404 handler - catch all undefined routes
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
@@ -21,7 +25,7 @@ app.use((req, res) => {
 // Central error handler
 app.use((err, req, res, next) => {
   console.error('Error:', err.message);
-  res.status(500).json({ error: 'Internal server error' });
+  res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
 });
 
 module.exports = app;
