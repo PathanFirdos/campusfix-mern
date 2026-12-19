@@ -186,8 +186,6 @@ Expected result: `Result: 15 passed, 0 failed`.
 
 ## Screenshots
 
-TODO: add your own screenshots to `docs/screenshots/` and keep the file names below.
-
 | Screen | File |
 |---|---|
 | Login page | `docs/screenshots/login.png` |
@@ -213,7 +211,11 @@ TODO: list 3 to 5 real tasks here, copied from `docs/CODE0_NOTES.md`. Only write
 - What I verified myself: I rejected 2 wrong claims. Code0 said the list does not refresh when the filter changes (it does, because `load` uses `useCallback` with `filter` and `token`), and that logout does not clear the token (it does, `logout()` in `AuthContext.jsx` removes it).
 - Final outcome: no code changed. The remaining suggestions are small, so I listed them under known limitations.
 
-TODO: Task 2
+**Task 2: Authentication (register, login, JWT) with a plan-first workflow.**
+- How it helped: I gave Code0 a clear prompt (User model, register/login/me routes, JWT middleware, role always `student`, one generic login error, no new packages). Code0 wrote a plan first and waited for my approval, then split the work into 4 tasks and wrote the files in `server/src`.
+- What I verified myself: I read all the generated code and then ran live API tests against a real MongoDB. Code0 had only run a syntax check (`node --check`), because it had no database in its environment. My tests found that **register crashed with a 500 error** (`next is not a function`). The `pre('save')` hook used the old callback style, which does not work with Mongoose 9. I changed it to an `async` hook with `await bcrypt.hash(...)`. A later test also found that login without a password returned 500, so I added input validation (both fields must be non-empty strings) and it now returns 400.
+- Final outcome: register, login and `/me` work. Duplicate email gives 409, wrong credentials give the same 401 message, a `role` sent in the register body is ignored, and `/me` without a token gives 401.
+
 TODO: Task 3
 
 ## Known limitations
