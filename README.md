@@ -97,7 +97,7 @@ campusfix-mern/
 **You need:** Node.js 18 or newer, npm, Git, and MongoDB running locally (default port 27017).
 
 ```bash
-git clone <YOUR-REPO-URL>
+git clone https://github.com/PathanFirdos/campusfix-mern.git
 cd campusfix-mern
 ```
 
@@ -212,7 +212,7 @@ I used Code0 to review code, to build the authentication feature, and to add tes
 
 **Task 2: Authentication (register, login, JWT) with a plan-first workflow.**
 - How it helped: I gave Code0 a clear prompt (User model, register/login/me routes, JWT middleware, role always `student`, one generic login error, no new packages). Code0 wrote a plan first and waited for my approval, then split the work into 4 tasks and wrote the files in `server/src`.
-- What I verified myself: I read all the generated code and then ran live API tests against a real MongoDB. Code0 had only run a syntax check (`node --check`), because it had no database in its environment. My tests found that **register crashed with a 500 error** (`next is not a function`). The `pre('save')` hook used the old callback style, which does not work with Mongoose 9. I changed it to an `async` hook with `await bcrypt.hash(...)`. A later test also found that login without a password returned 500, so I added input validation (both fields must be non-empty strings) and it now returns 400.
+- What I verified myself: I read all the generated code and then ran live API tests against a real MongoDB. Code0 had only run a syntax check (`node --check`), because it had no database in its environment. My tests found that **register crashed with a 500 error** (`next is not a function`). The `pre('save')` hook used the old callback style, which does not work with Mongoose 9. I changed it to an `async` hook with `await bcrypt.hash(...)`. The diagnosis and this fix were done with help from Claude (a separate AI assistant, not Code0). A later test also found that login without a password returned 500, so I added input validation (both fields must be non-empty strings) and it now returns 400.
 - Final outcome: register, login and `/me` work. Duplicate email gives 409, wrong credentials give the same 401 message, a `role` sent in the register body is ignored, and `/me` without a token gives 401.
 
 **Task 3: Regression tests for the length limits.**
