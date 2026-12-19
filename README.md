@@ -75,7 +75,7 @@ campusfix-mern/
       server.js           entry point
     scripts/
       seedAdmin.js        creates the first admin user
-      testComplaints.js   automated API test (15 checks)
+      testComplaints.js   automated API test (21 checks)
   docs/
     CODE0_NOTES.md        notes on how I used Code0
 ```
@@ -162,23 +162,24 @@ Open `http://localhost:5173`.
 
 I tested in three ways.
 
-**1. Automated API test (15 checks).** With the backend running and the admin seeded:
+**1. Automated API test (21 checks).** With the backend running and the admin seeded:
 
 ```bash
 cd server
-node scripts/testComplaints.js
+npm test
 ```
 
-It creates two students, logs in as admin, and checks, for example:
+`npm test` runs `scripts/testComplaints.js`. It creates two students, logs in as admin, and checks, for example:
 - creating a complaint needs a login (401)
 - an invalid category or a missing title is rejected (400)
+- a title, description or location that is too long is rejected (400, with an error entry for that field)
 - a student sees only their own complaints
 - a student cannot change a status (403)
 - an admin can change a status, and invalid ids and statuses are rejected (400/404)
 
-Expected result: `Result: 15 passed, 0 failed`.
+Expected result: `Result: 21 passed, 0 failed`.
 
-**2. Authentication checks.** I tested register and login with a script as well: duplicate email (409), short password (400), wrong password and wrong email (401), missing password (400), uppercase email login, and a role sent in the register body being ignored. This testing found one real bug (see below).
+**2. Authentication checks.** I tested register and login with a script as well: duplicate email (409), short password (400), wrong password and wrong email (401), missing password (400), uppercase email login, and a role sent in the register body being ignored. This testing found two real bugs: the register crash from the Mongoose 9 hook (see Task 2 below) and the login bug below.
 
 **3. Manual testing in the browser.** I went through the full flow as a student and as an admin: login, wrong password message, submit a complaint, admin changes the status, the student sees the new status, the filter, and refresh while logged in.
 
@@ -200,11 +201,9 @@ Expected result: `Result: 15 passed, 0 failed`.
 
 I used the Code0 VS Code extension during development. Full notes are in [`docs/CODE0_NOTES.md`](docs/CODE0_NOTES.md).
 
-I asked Code0 to explain and review code, and I did not let it change my code without checking. I compared its suggestions with my real code and tested them myself.
+I used Code0 to review code, to build the authentication feature, and to add tests. I read the changes it made and tested the results myself, because its own checks were limited (for the auth task it only ran a syntax check).
 
 ### Code0 tasks
-
-TODO: list 3 to 5 real tasks here, copied from `docs/CODE0_NOTES.md`. Only write tasks that really happened.
 
 **Task 1: Review of `Dashboard.jsx`.**
 - How it helped: it gave a correct step by step explanation and 7 suggestions.
@@ -216,7 +215,10 @@ TODO: list 3 to 5 real tasks here, copied from `docs/CODE0_NOTES.md`. Only write
 - What I verified myself: I read all the generated code and then ran live API tests against a real MongoDB. Code0 had only run a syntax check (`node --check`), because it had no database in its environment. My tests found that **register crashed with a 500 error** (`next is not a function`). The `pre('save')` hook used the old callback style, which does not work with Mongoose 9. I changed it to an `async` hook with `await bcrypt.hash(...)`. A later test also found that login without a password returned 500, so I added input validation (both fields must be non-empty strings) and it now returns 400.
 - Final outcome: register, login and `/me` work. Duplicate email gives 409, wrong credentials give the same 401 message, a `role` sent in the register body is ignored, and `/me` without a token gives 401.
 
-TODO: Task 3
+**Task 3: Regression tests for the length limits.**
+- How it helped: after I added max-length validation to the complaint fields (title 100, description 1000, location 100), I asked Code0 to add tests for it and to connect `npm test` to the test script. It saw that the route already had the limits, so it only touched `server/scripts/testComplaints.js` and `server/package.json`. Its first version only checked the status code, and it improved this by itself so each test also checks that the response names the right field.
+- What I verified myself: I limited it to those 2 files and checked with `git status` that nothing in `server/src` changed. I read the diff and ran `npm test` with the backend running: `Result: 21 passed, 0 failed`.
+- Final outcome: 6 new checks (3 pairs), 21 in total. `npm test` now runs the API test.
 
 ## Known limitations
 
@@ -228,7 +230,7 @@ TODO: Task 3
 - The admin is created only by the seed script. There is no admin management screen.
 - CORS is open to all origins, which is fine for local development but should be restricted in production.
 - The API test is a plain Node script, not a test framework, and the frontend has no automated tests.
-- `npm test` in `server` is still the default placeholder. Run the test with `node scripts/testComplaints.js`.
+- `npm test` needs the backend to be running and the admin to be seeded first, otherwise the test script cannot log in.
 
 ## Possible next steps
 
