@@ -42,5 +42,14 @@ function check(name, got, want) {
   check('13 bad id format', (await call('PATCH', '/complaints/abc/status', ta, { status: 'Open' })).status, 400);
   check('14 unknown id', (await call('PATCH', '/complaints/000000000000000000000000/status', ta, { status: 'Open' })).status, 404);
   check('15 bad status filter', (await call('GET', '/complaints?status=Bogus', ta)).status, 400);
+  const longTitle = await call('POST', '/complaints', t1, { ...good, title: 'a'.repeat(101) });
+  check('16 title too long', longTitle.status, 400);
+  check('16b title error entry', longTitle.data.errors && longTitle.data.errors.some(e => e.field === 'title'), true);
+  const longDesc = await call('POST', '/complaints', t1, { ...good, description: 'a'.repeat(1001) });
+  check('17 description too long', longDesc.status, 400);
+  check('17b description error entry', longDesc.data.errors && longDesc.data.errors.some(e => e.field === 'description'), true);
+  const longLoc = await call('POST', '/complaints', t1, { ...good, location: 'a'.repeat(101) });
+  check('18 location too long', longLoc.status, 400);
+  check('18b location error entry', longLoc.data.errors && longLoc.data.errors.some(e => e.field === 'location'), true);
   console.log(`\nResult: ${pass} passed, ${fail} failed`);
 })();
