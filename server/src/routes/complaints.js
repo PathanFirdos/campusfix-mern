@@ -16,6 +16,9 @@ router.post('/', protect, async (req, res, next) => {
     if (typeof description !== 'string' || !description.trim()) errors.push({ field: 'description', message: 'Description is required' });
     if (!CATEGORIES.includes(category)) errors.push({ field: 'category', message: 'Invalid category' });
     if (typeof location !== 'string' || !location.trim()) errors.push({ field: 'location', message: 'Location is required' });
+    if (typeof title === 'string' && title.trim().length > 100) errors.push({ field: 'title', message: 'Title must be at most 100 characters' });
+    if (typeof description === 'string' && description.trim().length > 1000) errors.push({ field: 'description', message: 'Description must be at most 1000 characters' });
+    if (typeof location === 'string' && location.trim().length > 100) errors.push({ field: 'location', message: 'Location must be at most 100 characters' });
     if (errors.length) return res.status(400).json({ errors });
 
     const complaint = await Complaint.create({ title, description, category, location, createdBy: req.user.userId });
@@ -55,3 +58,4 @@ router.patch('/:id/status', protect, adminOnly, async (req, res, next) => {
 });
 
 module.exports = router;
+
