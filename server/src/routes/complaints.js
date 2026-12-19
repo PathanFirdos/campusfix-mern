@@ -49,7 +49,7 @@ router.patch('/:id/status', protect, adminOnly, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid complaint id' });
     if (!STATUSES.includes(req.body.status)) return res.status(400).json({ error: 'Invalid status' });
-    const complaint = await Complaint.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true });
+    const complaint = await Complaint.findByIdAndUpdate(req.params.id, { status: req.body.status }, { returnDocument: 'after' });
     if (!complaint) return res.status(404).json({ error: 'Complaint not found' });
     res.json({ complaint });
   } catch (err) {

@@ -7,14 +7,12 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem('token'));
-  const [loading, setLoading] = useState(true);
+  // Only wait (loading) if there is a saved token to check
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('token')));
 
   // On first load, check that a saved token is still valid
   useEffect(() => {
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    if (!token) return;
     api('/auth/me', { token })
       .then((data) => setUser(data.user))
       .catch(() => {
@@ -52,6 +50,8 @@ export function AuthProvider({ children }) {
   );
 }
 
+// This file exports a component and a hook; hot reload in dev just does a full refresh here
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   return useContext(AuthContext);
 }

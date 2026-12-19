@@ -29,6 +29,8 @@ export default function Dashboard() {
   }, [filter, token]);
 
   useEffect(() => {
+    // Fetching data on load and when the filter changes is the normal use of an effect
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [load]);
 
